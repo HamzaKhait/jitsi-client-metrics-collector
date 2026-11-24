@@ -112,6 +112,11 @@ router.post('/push', asyncHandler(async (req, res) => {
     let transformed_metrics = jcmcToProm.transformJsonMetrics(received_metrics);
 
     for (const key in transformed_metrics) {
+      // Drop the series this participant pushed earlier with other label values
+      // (new transport IPs, new display name...), otherwise they would keep
+      // their last value for as long as the participant stays connected
+      jcmcToProm.removeParticipantSeries(prom_registry.getSingleMetric(key), received_metrics.default_labels);
+
       if (Array.isArray(transformed_metrics[key])){
         for (const element of transformed_metrics[key]) {
           prom_registry.getSingleMetric(key).labels(element.labels).set(element.value);
