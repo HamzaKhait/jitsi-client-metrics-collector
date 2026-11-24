@@ -34,7 +34,7 @@ function formatJitsiMetrics(JitsiMetrics) {
             connectionquality : {
                 labels : {
                     serverregion : JitsiMetrics.serverRegion || null,
-                    <% if (!appConfig.COLLECT_USERNAME) { %>
+                    <% if (appConfig.COLLECT_USERNAME) { %>
                     username : (_jitsi_settings ? _jitsi_settings.displayName : null)
                     <% } %>
                     // audio_codec : ,  //TODO handle screen sharing
