@@ -41,7 +41,7 @@ function formatJitsiMetrics(JitsiMetrics) {
                     // screensharing_video_codec : , //TODO handle screen sharing
                     // screensharing_audio_codec : , //TODO handle screen sharing
                 },
-                value : JitsiMetrics.connectionQuality || null,
+                value : JitsiMetrics.connectionQuality ?? null, // a quality of 0 is a valid value
             },
             bandwidth_upload : {
                 value : (JitsiMetrics.bandwidth ? JitsiMetrics.bandwidth.upload : null),
@@ -85,7 +85,7 @@ function formatJitsiMetrics(JitsiMetrics) {
             packetloss_total : {
                 value : (JitsiMetrics.packetLoss ? JitsiMetrics.packetLoss.total : null),
             },
-            transport_rtt: JitsiMetrics.transport.map(item => ({
+            transport_rtt: (JitsiMetrics.transport || []).map(item => ({
                 labels: {
                     src_ip: (item.localip ? item.localip.replace(/:\d+$/, '') : null),
                     dst_ip: (item.ip ? item.ip.replace(/:\d+$/, '') : null),
