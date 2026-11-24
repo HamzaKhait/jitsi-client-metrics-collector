@@ -9,7 +9,7 @@ var validator = () => {
             participant_id : Joi.string().required(),
             roomname : Joi.string().required()
         }).required(),
-        metrics : {
+        metrics : Joi.object({
             connectionquality : Joi.object({
                 labels : Joi.object({
                     serverregion : Joi.string().allow(null),
@@ -61,7 +61,7 @@ var validator = () => {
                     value : Joi.number().allow(null),
                 })
             )
-        }
+        }).required()
         
         // {
 

@@ -64,7 +64,11 @@ setInterval(async () => {
   }
 }, appConfig.METRICS_EXPIRATION_CHECK*1000); // Expiration check in ms
 
-router.get('/', async (req, res) => {
+// Express 4 does not catch errors thrown in async handlers: without this,
+// a rejected promise leaves the request without any response
+const asyncHandler = (handler) => (req, res, next) => handler(req, res, next).catch(next);
+
+router.get('/', asyncHandler(async (req, res) => {
   if (appConfig.ALLOW_PRIVATE_SCRAPE_ONLY && !jcmcUtils.isPrivateIP(req.ip)){
     res.status(403).json('Access denied.');
   }
@@ -73,9 +77,9 @@ router.get('/', async (req, res) => {
     res.set('content-type', 'text/plain');
     res.status(200).send(metrics); 
   }
-})
+}))
 
-router.post('/push', async (req, res) => {
+router.post('/push', asyncHandler(async (req, res) => {
   var received_metrics = req.body;
 
   var validation = schema_validator.validate(received_metrics, { abortEarly: false });
@@ -121,6 +125,6 @@ router.post('/push', async (req, res) => {
     res.status(200).send("OK"); 
   }
 
-});
+}));
 
 module.exports = router;
