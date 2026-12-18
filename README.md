@@ -36,7 +36,7 @@ sequenceDiagram
 
 ## Requirements
 
-- Node.js (version v22.5.1 or higher). This project hasn't been tested with other versions of Node.js
+- Node.js (version v26.15.0 or higher). This project hasn't been tested with other versions of Node.js
 - Redis
 
 ## Installation
@@ -79,9 +79,9 @@ npm start
 
 ### Production
 1. Download and uncompress the [latest release](https://github.com/HamzaKhait/jitsi-client-metrics-collector/releases/latest)
-1. Install dependencies (don't forget Redis):
+1. Install dependencies (don't forget Redis). `--omit=dev` skips the release tooling, which is not needed to run the application:
     ```sh
-    npm install
+    npm ci --omit=dev
     ```
 
 To run the application in production mode:
