@@ -43,4 +43,22 @@ jcmcToProm.transformJsonMetrics = function(jsonMetrics){
     return transformed_metrics;
 }
 
+// Remove every series of a metric that belongs to a given participant.
+// Metrics that only have the default labels are skipped: a participant can only
+// have one series there, and it is overwritten on each push.
+jcmcToProm.removeParticipantSeries = function(metric, default_labels){
+    if (metric.labelNames.length <= metricsConfig.default_labels.length) {
+        return;
+    }
+
+    let participantLabelGroups = Object.values(metric.hashMap)
+        .map(item => item.labels)
+        .filter(labels => labels.client_id === default_labels.client_id
+            && labels.participant_id === default_labels.participant_id);
+
+    for (const labelGroup of participantLabelGroups) {
+        metric.remove(labelGroup);
+    }
+}
+
 module.exports = jcmcToProm;

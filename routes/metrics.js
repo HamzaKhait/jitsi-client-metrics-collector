@@ -18,16 +18,25 @@ var redis = require('redis');
 const redisClient = redis.createClient({
   url:  appConfig.REDIS_URL
 });
-redisClient.connect();
+
+// Redis URL without its credentials, to be used in logs
+const redisTarget = appConfig.REDIS_URL.replace(/\/\/[^@/]*@/, '//');
 
 // Handle Redis client errors
 redisClient.on('error', (err) => {
   console.error('Redis error:', err);
 });
-// Handle Redis clientc connect
-redisClient.on('connect', (err) => {
-  console.log('Connected to redis.');
+// Connection established and client ready to receive commands
+redisClient.on('ready', () => {
+  console.log(`Connected to Redis at ${redisTarget}`);
 });
+// Connection lost, the client is trying to connect again
+redisClient.on('reconnecting', () => {
+  console.log(`Reconnecting to Redis at ${redisTarget}...`);
+});
+
+console.log(`Connecting to Redis at ${redisTarget}...`);
+redisClient.connect();
 
 // Helpers
 var schema_validator = require("../helpers/jcmc-schema-validator")();
@@ -101,13 +110,18 @@ router.post('/push', async (req, res) => {
     await redisClient.set(
       'lastPush_'+received_metrics.default_labels.client_id+'_'+received_metrics.default_labels.participant_id,
       Math.floor(Date.now() / 1000),{
-        EX : appConfig.METRICS_EXPIRATION
+        expiration : { type : 'EX', value : appConfig.METRICS_EXPIRATION }
       }
     );
 
     let transformed_metrics = jcmcToProm.transformJsonMetrics(received_metrics);
 
     for (const key in transformed_metrics) {
+      // Drop the series this participant pushed earlier with other label values
+      // (new transport IPs, new display name...), otherwise they would keep
+      // their last value for as long as the participant stays connected
+      jcmcToProm.removeParticipantSeries(prom_registry.getSingleMetric(key), received_metrics.default_labels);
+
       if (Array.isArray(transformed_metrics[key])){
         for (const element of transformed_metrics[key]) {
           prom_registry.getSingleMetric(key).labels(element.labels).set(element.value);
