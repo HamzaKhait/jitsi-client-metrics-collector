@@ -5,6 +5,7 @@
  */
 
 var app = require('../app');
+var appConfig = require('../config/app-config');
 var debug = require('debug')('jitsi-client-metrics-collector:server');
 var http = require('http');
 
@@ -87,4 +88,8 @@ function onListening() {
     ? 'pipe ' + addr
     : 'port ' + addr.port;
   debug('Listening on ' + bind);
+  console.log(`JCMC started, listening on ${bind} (NODE_ENV=${process.env.NODE_ENV || 'development'})`);
+  console.log(`Metrics expire after ${appConfig.METRICS_EXPIRATION}s without a push, checked every ${appConfig.METRICS_EXPIRATION_CHECK}s`);
+  console.log(`Push URL given to clients: ${appConfig.PUSH_URL}`);
+  console.log(`Scraping restricted to private IPs: ${appConfig.ALLOW_PRIVATE_SCRAPE_ONLY}, username collection: ${appConfig.COLLECT_USERNAME}`);
 }

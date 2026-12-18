@@ -18,16 +18,25 @@ var redis = require('redis');
 const redisClient = redis.createClient({
   url:  appConfig.REDIS_URL
 });
-redisClient.connect();
+
+// Redis URL without its credentials, to be used in logs
+const redisTarget = appConfig.REDIS_URL.replace(/\/\/[^@/]*@/, '//');
 
 // Handle Redis client errors
 redisClient.on('error', (err) => {
   console.error('Redis error:', err);
 });
-// Handle Redis clientc connect
-redisClient.on('connect', (err) => {
-  console.log('Connected to redis.');
+// Connection established and client ready to receive commands
+redisClient.on('ready', () => {
+  console.log(`Connected to Redis at ${redisTarget}`);
 });
+// Connection lost, the client is trying to connect again
+redisClient.on('reconnecting', () => {
+  console.log(`Reconnecting to Redis at ${redisTarget}...`);
+});
+
+console.log(`Connecting to Redis at ${redisTarget}...`);
+redisClient.connect();
 
 // Helpers
 var schema_validator = require("../helpers/jcmc-schema-validator")();
