@@ -110,7 +110,7 @@ router.post('/push', async (req, res) => {
     await redisClient.set(
       'lastPush_'+received_metrics.default_labels.client_id+'_'+received_metrics.default_labels.participant_id,
       Math.floor(Date.now() / 1000),{
-        EX : appConfig.METRICS_EXPIRATION
+        expiration : { type : 'EX', value : appConfig.METRICS_EXPIRATION }
       }
     );
 
