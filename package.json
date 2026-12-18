@@ -6,7 +6,7 @@
     "start": "node ./bin/www"
   },
   "dependencies": {
-    "@semantic-release/git": "^10.0.1",
+    "@semantic-release/git": "^12.0.0",
     "@semantic-release/github": "^13.0.0",
     "cookie-parser": "~1.4.4",
     "cors": "^2.8.5",
